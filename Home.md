@@ -6,7 +6,7 @@ Please feel free to modify existing content, or to add new pages of your own!
 
 * [[Set Up ownCloud 8 on Your B3]]
 
-_Link created pages here!_
+_Please link any newly created pages here!_
 
 ## The Small Print
 
