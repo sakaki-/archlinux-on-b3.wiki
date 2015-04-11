@@ -4,6 +4,7 @@ Please feel free to modify existing content, or to add new pages of your own!
 
 ## Instructions, Tips and Tricks
 
+* [[Set Up Your B3 as a WiFi Gateway Server]] (somewhat similar to the Excito configuration)
 * [[Set Up ownCloud 8 on Your B3]]
 
 _Please link any newly created pages here!_
