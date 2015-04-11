@@ -194,7 +194,7 @@ Begin by copying across the two-interface configuration files for `shorewall`: i
 ```
 
 Next, we need to modify certain of the files in the `/etc/shorewall` directory to configure our system. Begin with the zone maps.
-> You can look at the 'annotated' verion of these files to get information on options are available. For example, to get more details about `/etc/shorewall/interfaces`, look in `/etc/shorewall/interfaces.annotated`. The [shorewall home page](http://shorewall.net/index.html) is also a useful resource.
+> You can look at the 'annotated' version of these files to get information on options are available. For example, to get more details about `/etc/shorewall/interfaces`, look in `/etc/shorewall/interfaces.annotated`. The [shorewall home page](http://shorewall.net/index.html) is also a useful resource.
 
 Issue:
 ```
@@ -311,6 +311,6 @@ If you have not already done so, issue:
 ```
 to ensure your `wan` profile is not overwritten on next boot.
 
-OK, time to commit. Reboot your B3 (if running from the live-USB (rather than an internal HDD install), it's easiest to power the machine off, then reboot, remembering to press the rear button during initial power-on). Log back in via `ssh`, and check the system logs to ensure everything went smoothly. If so, congratuations, your networking setup is complete!
+OK, time to commit. Reboot your B3 (if running from the live-USB (rather than an internal HDD install), it's easiest to power the machine off, then reboot, remembering to press the rear button during initial power-on). Log back in via `ssh`, and check the system logs to ensure everything went smoothly. If so, congratulations, your networking setup is complete!
 
 If you are currently booting off the USB, all of this network setup will be copied across to the internal HDD, should you later choose to install (as detailed [here](https://github.com/sakaki-/archlinux-on-b3#hdd_install)).
