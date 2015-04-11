@@ -305,6 +305,11 @@ When you are happy that all is working correctly, set the services up to start o
 [root@archb3 ~] systemctl enable dnsmasq
 [root@archb3 ~] systemctl enable shorewall
 ```
+If you have not already done so, issue:
+```
+[root@archb3 ~] systemctl disable copynetsetup
+```
+to ensure your `wan` profile is not overwritten on next boot.
 
 OK, time to commit. Reboot your B3 (if running from the live-USB (rather than an internal HDD install), it's easiest to power the machine off, then reboot, remembering to press the rear button during initial power-on). Log back in via `ssh`, and check the system logs to ensure everything went smoothly. If so, congratuations, your networking setup is complete!
 
