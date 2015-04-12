@@ -213,7 +213,7 @@ net     eth0            dhcp,tcpflags,nosmurfs,routefilter,logmartians,sourcerou
 loc     br0             dhcp,tcpflags,nosmurfs,routefilter,logmartians
 ```
 In ether case save, and exit `nano`. (Even if you have no WiFi adaptor on your B3, it is fine to use the bridge interface.)
-> This file defines two **zones**: the first, `net`, is used to represent the 'outside' internet, and is mapped to the interface `eth0` (which is the wan port on the B3, connected to your external router). The second, 'loc', which is mapped to the (bridge) interface `br0`, and thereby to the underlying `eth1` (lan) and `wlp1s0` (WiFi) interfaces.
+> This file defines two **zones**: the first, `net`, is used to represent the 'outside' internet, and is mapped to the interface `eth0` (which is the wan port on the B3, connected to your external router). The second, `loc`, is mapped to the (bridge) interface `br0`, and thereby to the underlying `eth1` (lan) and `wlp1s0` (WiFi) interfaces. It is used to represent the 'internal' network.
 
 Next, we'll edit the policy file, to ensure that the B3 itself can access the internet (the default version of the file will only allow traffic from `loc`->`net`, and associated replies). Issue:
 ```
@@ -249,7 +249,7 @@ Now we need to enable any specific services we want made accessible on the firew
 ```
 [root@archb3 ~] nano -w /etc/shorewall/rules
 ```
-and add, or uncomment, any services you want available. For example, we need to ensure that DNS request from the loc zone to the firewall (the B3) are allowed, so add the following lines to the bottom of the file:
+and add, or uncomment, any services you want available. For example, we need to ensure that DNS requests from the `loc` zone to the firewall (the B3) are allowed, so add the following lines to the bottom of the file:
 ```
 #	Accept DNS connections from local network to the firewall
 #
@@ -264,7 +264,7 @@ SSH(ACCEPT)     net             $FW
 > You can also change the port if you need to, although it is probably easiest the leave it as the default (port 22) on your B3, and use port-mapping / forwarding on your external router.
 
 Add any additional services you need to expose (such as HTTP, HTTPS, etc.)
-> If you are running e.g. a web server, on your B3, remember that you need to add rules for _both_ the external zone (`net`) _and_ the lan zone (`loc`), as appropriate. There is no default access to all services for hosts in `loc`.
+> If you are running e.g. a web server, on your B3, remember that you need to add rules for _both_ the external zone (`net`) _and_ the lan zone (`loc`), as appropriate. There is no default access to all services for hosts in `loc`. Remember also to add port forwarding rules for these services on your external router (if they are to be visible on the external internet).
 
 > Also, remember that your VirtualHosts (if using the `apache` web server), and similar, must bind to _both_ the B3's external (`eth0`) address (192.168.1.129, in our example) _and_ the B3's bridge (`br0`) address (192.168.50.1, in our example), for the service to be visible both on the external and lan side. 
 
