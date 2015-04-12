@@ -23,7 +23,7 @@ You can, obviously, adapt any of the above specifics to suit your own requiremen
 ###Acknowledgement
 This guide has been largely based on [this very helpful article](http://wiki.mybubba.org/wiki/index.php?title=Running_Arch_Linux#I_have_Arch.2C_now_what.3F) from the [mybubba.org](http://wiki.mybubba.org) wiki.
 
-> **Important** - it is **not** recommended to rename your B3's `eth0` or `eth1` interfaces via udev rules. That's because we `kexec` the archlinuxarm kernel, so the ethernet adaptor MACs, which are normally set up by U-Boot, are set by the setethermac@.service instead. This service expects to find the original names, and, if it fails to run, the MACs will not be properly initialized, and `netctl` will fail.
+> **Important** - it is **not** recommended to rename your B3's `eth0` or `eth1` interfaces via udev rules. That's because we `kexec` the archlinuxarm kernel, so the ethernet adaptor MACs, which are normally set up by U-Boot, are set by the `setethermac@.service` instead. This service expects to find the original names, and, if it fails to run, the MACs will not be properly initialized, and `netctl` will fail.
 > You _can_ safely rename the WiFi adaptor (initially, `wlp1s0`) via a udev rule, if you like.
 > The guide below assumes that you have **not** renamed any of the interfaces.
 
@@ -264,6 +264,9 @@ SSH(ACCEPT)     net             $FW
 > You can also change the port if you need to, although it is probably easiest the leave it as the default (port 22) on your B3, and use port-mapping / forwarding on your external router.
 
 Add any additional services you need to expose (such as HTTP, HTTPS, etc.)
+> If you are running e.g. a web server, on your B3, remember that you need to add rules for _both_ the external zone (`net`) _and_ the lan zone (`loc`), as appropriate. There is no default access to all services for hosts in `loc`.
+
+> Also, remember that your VirtualHosts (if using the `apache` web server), and similar, must bind to _both_ the B3's external (`eth0`) address (192.168.1.129, in our example) _and_ the B3's bridge (`br0`) address (192.168.50.1, in our example), for the service to be visible both on the external and lan side. 
 
 When done, save, and exit `nano`.
 
