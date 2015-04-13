@@ -6,7 +6,7 @@ Run the ownCloud 8 [file-hosting system](https://en.wikipedia.org/wiki/File_host
 
 ## Prerequisites
 
-This guide assumes you currently have your B3 booted from version >= 1.1.3 of my Arch Linux live-USB (or from HDD, if you have opted to install permanently).
+This guide assumes you currently have your B3 booted from version >= 1.1.3 of my Arch Linux live-USB (or from HDD, if you have already opted to install permanently).
 
 ## Instructions
 
@@ -17,7 +17,7 @@ Now, the first thing we need to do is a full system update (to avoid issues with
 [root@archb3 ~] pacman -Syu
   (confirm when prompted)
 ```
-If this warns you that your kernel (`linux-kirkwood-dt`) has been upgraded, then when the process completes, power down your B3 (press and hold the rear button for 5 seconds, then wait for the light to go out), and then reboot from the live USB, so that you are running the newly updated kernel. Log in again via `ssh`. If your kernel didn't need to be updated, however, just keep going, there's no need to reboot.
+If this warns you that your kernel (`linux-kirkwood-dt`) has been upgraded, then when the process completes, power down your B3 (press and hold the rear button for 5 seconds, then wait for the light to go out), and then reboot from the live USB (or from HDD, if you have already opted to install permanently), so that you are running the newly updated kernel. Log in again via `ssh`. If your kernel didn't need to be updated, however, just keep going, there's no need to reboot.
 
 Next, we'll load all the necessary packages (LAMP stack, ownCloud etc.). I'm going to assume in the following that you want:
 * to use `apache` (2) as the web server,
