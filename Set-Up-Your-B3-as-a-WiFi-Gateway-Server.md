@@ -31,6 +31,10 @@ This guide has been largely based on [this very helpful article](http://wiki.myb
 
 This guide assumes you currently have your B3 booted from version >= 1.1.3 of my Arch Linux live-USB (or from HDD, if you have opted to install permanently), and are currently `ssh`'d in on the **wan** port.
 
+## Is this Configuration Appropriate for You?
+
+The set-up described in this note is not appropriate for all user configurations. If you are simply using your B3 as a 'leaf' server, connected to your local network by one of its Ethernet ports, and are content to rely on your ADSL (or cable, or similar) router for WiFi and firewall services, then the 'stock' configuration from the live-USB may well be sufficient for you.
+
 ## Instructions
 
 The first thing we need to do is a full system update (to avoid issues with ['partial upgrades'](https://wiki.archlinux.org/index.php/pacman#Partial_upgrades_are_unsupported)). Issue:
