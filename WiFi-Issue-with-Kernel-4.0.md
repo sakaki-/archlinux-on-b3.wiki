@@ -13,3 +13,5 @@ IgnorePkg = linux-kirkwood-dt linux-api-headers
 This will prevent the kernel (or api-headers) being upgraded when you run `pacman -Syu` (which is, as a result, still safe to do, and which will update your userspace packages, as normal, while leaving your kernel untouched, at version 3.19.3-2).
 
 I will post to the "Development" forum of [mybubba.org](http://forum.mybubba.org/index.php) when the fix has made its way into the released (Arch Linux) `linux-kirkwood-dt` kernel. It will then be safe to uncomment the `IgnorePkg` line in `/etc/pacman.conf`, at which point `pacman -Syu` will update your kernel again.
+
+Users of v1.1.3 of the live-USB can easily make this update manually: see the release note [here](https://github.com/sakaki-/archlinux-on-b3/releases/tag/1.1.4).
