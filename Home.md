@@ -6,6 +6,7 @@ Please feel free to modify existing content, or to add new pages of your own!
 
 * [[Set Up Your B3 as a WiFi Gateway Server]] (similar to the Excito configuration)
 * [[Set Up ownCloud 8 on Your B3]]
+* [[WiFi Issue with Kernel 4.0]]
 
 _Please link any newly created pages here!_
 
