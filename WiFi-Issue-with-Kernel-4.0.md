@@ -2,7 +2,7 @@
 
 Accordingly, I have released a version 1.1.5 of the Arch Linux live-USB ([here](https://github.com/sakaki-/archlinux-on-b3)); users of earlier releases, who 'pinned' their 3.19.3-2 kernel in place by editing IgnorePkg in /etc/pacman.conf, can safely undo that edit now, and pull in an updated kernel with a "pacman -Syu". For full instructions, please see the release notes to version 1.1.5 ([here](https://github.com/sakaki-/archlinux-on-b3/releases/tag/1.1.5)).
 
-The rest of the note is retained for historical interest; however, the issue is now closed.
+The rest of this note has been retained for historical interest; however, the issue is now closed.
 
 ### The Issue
 
