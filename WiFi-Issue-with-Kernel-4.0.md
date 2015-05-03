@@ -1,10 +1,16 @@
-## The Issue
+**Please note that the issue below has now been resolved.** The official archlinuxarm.org kernel has [been patched](http://archlinuxarm.org/forum/viewtopic.php?f=53&t=8750), and it is once again safe to allow your kernel to be upgraded as part of the `pacman -Syu` process.
+
+Accordingly, I have released a version 1.1.5 of the Arch Linux live-USB ([here](https://github.com/sakaki-/archlinux-on-b3)); users of earlier releases, who 'pinned' their 3.19.3-2 kernel in place by editing IgnorePkg in /etc/pacman.conf, can safely undo that edit now, and pull in an updated kernel with a "pacman -Syu". For full instructions, please see the release notes to version 1.1.5 ([here](https://github.com/sakaki-/archlinux-on-b3/releases/tag/1.1.5)).
+
+The rest of the note is retained for historical interest; however, the issue is now closed.
+
+### The Issue
 
 Linux kernel 4.0 includes commit [a0b5cd4a](https://github.com/torvalds/linux/commit/a0b5cd4ac2d6542d524d8063961bf914b5df1efa), which unfortunately stops the PCIe bus from working properly on the B3. This, in turn, prevents the WiFi adaptor (which is on this bus, for those B3s which have the hardware installed) from starting up correctly.
 
 The commit has been fixed by [this patch](http://www.spinics.net/lists/arm-kernel/msg413993.html), which is making its way through the usual pipeline into the released kernel. However, until it _is_ released, Arch Linux users should avoid upgrading their kernel (`linux-kirkwood-dt`).
 
-## Live-USB Release 1.1.4
+### Live-USB Release 1.1.4
 
 For this reason, I have put out this temporary live-USB release 1.1.4, in which the file `/etc/pacman.conf` contains the following line:
 ```
