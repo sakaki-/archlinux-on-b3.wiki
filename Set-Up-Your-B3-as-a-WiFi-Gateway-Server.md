@@ -39,7 +39,7 @@ The set-up described in this note is not appropriate for all user configurations
 
 The first thing we need to do is a full system update (to avoid issues with ['partial upgrades'](https://wiki.archlinux.org/index.php/pacman#Partial_upgrades_are_unsupported)). Issue:
 ```
-[root@archb3 ~] pacman -Syu
+[root@archb3 ~]# pacman -Syu
   (confirm when prompted)
 ```
 If this warns you that your kernel (`linux-kirkwood-dt`) has been upgraded, then when the process completes, power down your B3 (press and hold the rear button for 5 seconds, then wait for the light to go out), and then reboot (if running from the USB, remember to press the rear button when applying power) so that you are running the newly updated kernel. Log in again via `ssh`. If your kernel didn't need to be updated, however, just keep going, there's no need to reboot.
@@ -56,7 +56,7 @@ Next, we'll install the necessary packages. We will use:
 
 Let's install those now. Issue:
 ```
-[root@archb3 ~] pacman -S shorewall dnsmasq hostapd bridge-utils
+[root@archb3 ~]# pacman -S shorewall dnsmasq hostapd bridge-utils
   (confirm when prompted)
 ```
 > If your B3 has no WiFi adaptor, you can omit `hostapd` here.
@@ -66,7 +66,7 @@ Let's install those now. Issue:
 With the packages installed, we can begin to configure them. First, we'll specify a [netctl](https://wiki.archlinux.org/index.php/Netctl) bridge between the lan ethernet port (`eth1`) and the WiFi adaptor (`wlp1s0`). The bridge's interface name will be `br0`. Issue:
 
 ```
-[root@archb3 ~] nano -w /etc/netctl/bridge
+[root@archb3 ~]# nano -w /etc/netctl/bridge
 ```
 and place the following text in that file (adapt if required):
 ```
@@ -81,7 +81,7 @@ Save, and exit `nano`.
 
 Next, if necessary, edit the (existing) `wan` profile. Issue:
 ```
-[root@archb3 ~] nano -w /etc/netctl/wan
+[root@archb3 ~]# nano -w /etc/netctl/wan
 ```
 For our target setup, place the following text in this file (in this case, it's may very well be what is already in there); obviously, adapt as necessary:
 ```
@@ -108,7 +108,7 @@ In either case, save, then exit `nano`.
 
 Next, we must ensure that the `bridge` netctl profile will only start once the B3's ethernet MACs have been defined. Issue:
 ```
-[root@archb3 ~] nano -w /etc/systemd/system/setethermac\@.service
+[root@archb3 ~]# nano -w /etc/systemd/system/setethermac\@.service
 ```
 and edit the `Before=` line, so it reads:
 ```
@@ -128,7 +128,7 @@ I'm going to assume you want an SSID (WiFi network name) of "b3" and a passphras
 
 Issue:
 ```
-[root@archb3 ~] nano -w /etc/hostapd/hostapd.conf
+[root@archb3 ~]# nano -w /etc/hostapd/hostapd.conf
 ```
 and place the following text (adapted appropriately for your situation) in that file:
 ```
@@ -162,7 +162,7 @@ Do not `systemctl enable` the service yet, we will do that later.
 
 We want machines connecting to the B3 (via `br0`, which you will recall covers both the lan port (`eth1`) and the WiFi adaptor (`wlp1s0`)) to be allocated addresses via DHCP. We'll also provide DNS from the B3 (which will itself use 8.8.8.8). To do this, we will set up `dnsmasq`. Issue:
 ```
-[root@archb3 ~] nano -w /etc/dnsmasq.conf
+[root@archb3 ~]# nano -w /etc/dnsmasq.conf
 ```
 and add the following to the end of the file, as the only uncommented lines:
 ```
@@ -194,7 +194,7 @@ Next, we will set up the `shorewall` firewall (a convenient interface to iptable
 
 Begin by copying across the two-interface configuration files for `shorewall`: issue:
 ```
-[root@archb3 ~] cp /usr/share/doc/shorewall/Samples/two-interfaces/* /etc/shorewall/
+[root@archb3 ~]# cp /usr/share/doc/shorewall/Samples/two-interfaces/* /etc/shorewall/
 ```
 
 Next, we need to modify certain of the files in the `/etc/shorewall` directory to configure our system. Begin with the zone maps.
@@ -202,7 +202,7 @@ Next, we need to modify certain of the files in the `/etc/shorewall` directory t
 
 Issue:
 ```
-[root@archb3 ~] nano -w /etc/shorewall/interfaces
+[root@archb3 ~]# nano -w /etc/shorewall/interfaces
 ```
 And edit the bottom lines, so they read:
 ```
@@ -221,7 +221,7 @@ In ether case save, and exit `nano`. (Even if you have no WiFi adaptor on your B
 
 Next, we'll edit the policy file, to ensure that the B3 itself can access the internet (the default version of the file will only allow traffic from `loc`->`net`, and associated replies). Issue:
 ```
-[root@archb3 ~] nano -w /etc/shorewall/policy
+[root@archb3 ~]# nano -w /etc/shorewall/policy
 ```
 and modify the bottom of that file so it reads:
 ```
@@ -238,7 +238,7 @@ The default masquerading setup defined in `/etc/shorewall/masq` is fine as is.
 
 Next, we need to instruct which hosts are accessible when the firewall is stopped. Issue:
 ```
-[root@archb3 ~] nano -w /etc/shorewall/stoppedrules
+[root@archb3 ~]# nano -w /etc/shorewall/stoppedrules
 ```
 and modify the lines at the bottom of that file so they read:
 ```
@@ -253,7 +253,7 @@ Save, and exit `nano`.
 
 Now we need to enable any specific services we want made accessible on the firewall. Issue:
 ```
-[root@archb3 ~] nano -w /etc/shorewall/rules
+[root@archb3 ~]# nano -w /etc/shorewall/rules
 ```
 and add, or uncomment, any services you want available. For example, we need to ensure that DNS requests from the `loc` zone to the firewall (the B3) are allowed, so add the following lines to the bottom of the file:
 ```
@@ -278,7 +278,7 @@ When done, save, and exit `nano`.
 
 Finally, we need to ensure `shorewall` will be enabled on boot. Issue:
 ```
-[root@archb3 ~] nano -w /etc/shorewall/shorewall.conf
+[root@archb3 ~]# nano -w /etc/shorewall/shorewall.conf
 ```
 and edit the below option so it reads:
 ```
@@ -293,30 +293,30 @@ However, **do not** `systemctl enable` (or start) the firewall yet. We'll do tha
 Assuming you are running a live-USB system with the default network configuration, you should be able to start up the various services now, to check they work. Issue:
 
 ```
-[root@archb3 ~] systemctl start hostapd
-[root@archb3 ~] netctl start bridge
+[root@archb3 ~]# systemctl start hostapd
+[root@archb3 ~]# netctl start bridge
 ```
 If that works ok, you should be able to see the `b3` WiFi network is available now. However, it will have no DHCP, so let's start that next:
 ```
-[root@archb3 ~] systemctl start dnsmasq
+[root@archb3 ~]# systemctl start dnsmasq
 ```
 You should now be able to connect to your b3 (either via the lan (`eth1`) port, or WiFi) successfully. However, attempts to browse to the internet via this new connection will fail. Start the firewall:
 ```
-[root@archb3 ~] systemctl start shorewall
+[root@archb3 ~]# systemctl start shorewall
 ```
 Now check that your connected device (e.g. an iPad, or whatever) can browse the web successfully. You should also check that you can still log in, via `ssh` to your B3: this is **very important** - do **not** close your original `ssh` connection, test using a fresh connection, with the original one still open, so that you can `systemctl stop shorewall` if something is wrong.
 
 ## Enabling
 When you are happy that all is working correctly, set the services up to start on boot:
 ```
-[root@archb3 ~] systemctl enable hostapd
-[root@archb3 ~] netctl enable bridge
-[root@archb3 ~] systemctl enable dnsmasq
-[root@archb3 ~] systemctl enable shorewall
+[root@archb3 ~]# systemctl enable hostapd
+[root@archb3 ~]# netctl enable bridge
+[root@archb3 ~]# systemctl enable dnsmasq
+[root@archb3 ~]# systemctl enable shorewall
 ```
 If you have not already done so, issue:
 ```
-[root@archb3 ~] systemctl disable copynetsetup
+[root@archb3 ~]# systemctl disable copynetsetup
 ```
 to ensure your `wan` profile is not overwritten on next boot.
 
