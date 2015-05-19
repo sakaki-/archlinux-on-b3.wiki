@@ -83,7 +83,7 @@ Next, if necessary, edit the (existing) `wan` profile. Issue:
 ```
 [root@archb3 ~]# nano -w /etc/netctl/wan
 ```
-For our target setup, place the following text in this file (in this case, it's may very well be what is already in there); obviously, adapt as necessary:
+For our target setup, place the following text in this file (in this case, it may very well be what is already in there); obviously, adapt as necessary:
 ```
 Description='WAN Port on B3'
 Interface=eth0
