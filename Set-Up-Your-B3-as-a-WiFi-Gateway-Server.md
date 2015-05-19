@@ -246,6 +246,8 @@ and modify the lines at the bottom of that file so they read:
 #                                                       PORT(S)         PORT(S)
 ACCEPT          br0             -
 ACCEPT          -               br0
+ACCEPT          eth0            -
+ACCEPT          -               eth0
 ```
 Save, and exit `nano`.
 
