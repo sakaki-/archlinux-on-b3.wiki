@@ -14,7 +14,7 @@ Once your B3 is up, from a PC on the same subnet, log into it as root, via `ssh`
 
 Now, the first thing we need to do is a full system update (to avoid issues with ['partial upgrades'](https://wiki.archlinux.org/index.php/pacman#Partial_upgrades_are_unsupported)). Issue:
 ```
-[root@archb3 ~] pacman -Syu
+[root@archb3 ~]# pacman -Syu
   (confirm when prompted)
 ```
 If this warns you that your kernel (`linux-kirkwood-dt`) has been upgraded, then when the process completes, power down your B3 (press and hold the rear button for 5 seconds, then wait for the light to go out), and then reboot from the live USB (or from HDD, if you have already opted to install permanently), so that you are running the newly updated kernel. Log in again via `ssh`. If your kernel didn't need to be updated, however, just keep going, there's no need to reboot.
@@ -26,13 +26,13 @@ Next, we'll load all the necessary packages (LAMP stack, ownCloud etc.). I'm goi
 
 Obviously, adapt as necessary (use [this Arch Linux wiki page](https://wiki.archlinux.org/index.php/Owncloud) to guide you if you want to make changes). Issue:
 ```
-[root@archb3 ~] pacman -S owncloud php-intl php-mcrypt sqlite php-sqlite apache php-apache php-apcu
+[root@archb3 ~]# pacman -S owncloud php-intl php-mcrypt sqlite php-sqlite apache php-apache php-apcu
   (confirm when prompted)
 ```
 
 Now we need to set up the various configuration files. First, php. Issue:
 ```
-[root@archb3 ~] nano -w /etc/php/php.ini
+[root@archb3 ~]# nano -w /etc/php/php.ini
 ```
 and _uncomment_ (by removing the leading semicolon) the following lines in the file (leaving the other lines in the file unchanged):
 ```
@@ -52,7 +52,7 @@ Save and exit `nano`.
 
 Next, ensure data caching is on. Issue:
 ```
-[root@archb3 ~] nano -w /etc/php/conf.d/apcu.ini
+[root@archb3 ~]# nano -w /etc/php/conf.d/apcu.ini
 ```
 and _uncomment_ the following line so it reads:
 ```
@@ -62,12 +62,12 @@ Save and exit `nano`.
 
 Next, copy the provided baseline ownCloud 8 server configuration into place:
 ```
-[root@archb3 ~] cp /etc/webapps/owncloud/apache.example.conf /etc/httpd/conf/extra/owncloud.conf
+[root@archb3 ~]# cp /etc/webapps/owncloud/apache.example.conf /etc/httpd/conf/extra/owncloud.conf
 ```
 
 Next, we'll want to modify this so that it can service `https` requests. Issue:
 ```
-[root@archb3 ~] nano -w /etc/httpd/conf/extra/owncloud.conf
+[root@archb3 ~]# nano -w /etc/httpd/conf/extra/owncloud.conf
 ```
 and _add_ the following lines to the end of the file:
 ```
@@ -89,22 +89,22 @@ When done, save and exit `nano`.
 
 We don't have a self-signed certificate yet for the site, so let's generate that now (per [these Arch Linux notes](https://wiki.archlinux.org/index.php/Apache_HTTP_Server#TLS.2FSSL)). Issue:
 ```
-[root@archb3 ~] pushd /etc/httpd/conf
-[root@archb3 conf] openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out server.key
-[root@archb3 conf] chmod 600 server.key
-[root@archb3 conf] openssl req -new -sha256 -key server.key -out server.csr
+[root@archb3 ~]# pushd /etc/httpd/conf
+[root@archb3 conf]# openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out server.key
+[root@archb3 conf]# chmod 600 server.key
+[root@archb3 conf]# openssl req -new -sha256 -key server.key -out server.csr
 ```
 Here, you will be prompted to enter various fields. For a test system, it really doesn't matter what you put, but in a production system, you'd need to ensure at least that Common Name matches your domain name; also, be sure to just leave the challenge password blank when asked for it, or else your certificate won't be usable by `apache`. See e.g. [these notes](http://www.akadia.com/services/ssh_test_certificate.html) for more details.
 
 With that done, continue as follows:
 ```
-[root@archb3 conf] openssl x509 -req -days 365 -in server.csr -signkey server.key -out server.crt
-[root@archb3 conf] popd
+[root@archb3 conf]# openssl x509 -req -days 365 -in server.csr -signkey server.key -out server.crt
+[root@archb3 conf]# popd
 ```
 
 Now we can set up `apache`'s configuration file appropriately. Issue:
 ```
-[root@archb3 ~] nano -w /etc/httpd/conf/httpd.conf
+[root@archb3 ~]# nano -w /etc/httpd/conf/httpd.conf
 ```
 and _uncomment_ the following lines (remove the leading #, in this case), so they read:
 ```
@@ -142,7 +142,7 @@ Leave the rest of the file as-is. Save and exit `nano`.
 
 Nearly there! We next have to ensure that we have at least one of the locales that ownCloud requires. Issue:
 ```
-[root@archb3 ~] nano -w /etc/locale.gen
+[root@archb3 ~]# nano -w /etc/locale.gen
 ```
 and _uncomment_ the following line (remove the leading #), so it reads:
 ```
@@ -150,17 +150,17 @@ en_US.UTF-8 UTF-8
 ```
 Save and exit `nano`. Then issue:
 ```
-[root@archb3 ~] locale-gen
+[root@archb3 ~]# locale-gen
 ```
 
 Next, we need to make sure that ownCloud has appropriate access rights; issue:
 ```
-[root@archb3 ~] chown -R http:http /usr/share/webapps/owncloud/
+[root@archb3 ~]# chown -R http:http /usr/share/webapps/owncloud/
 ```
 
 And that's it, ready to try it out! Start `apache`:
 ```
-[root@archb3 ~] systemctl start httpd
+[root@archb3 ~]# systemctl start httpd
 ```
 
 If that completes without errors (it should), then on the PC on which you have `ssh`'d into your B3, open a web browser, and navigate to "https://192.168.1.129" (obviously, if you have used a different address for your B3's wan port, use that instead here). Your web browser will probably issue some sort of security warning at this point, stating the certificate does not match the address, is self-signed etc., which of course is true, as we just generated it with spurious data (of course, if you used a real certificate, rather than generating it, then you won't get any warnings). Allow your browser to continue to the site (you may need to add a security exception, if using Firefox - you'll be prompted to do this). Ensure that javascript is enabled in your web browser too, since ownCloud needs it.
@@ -179,7 +179,7 @@ That's it. Obviously, in a production system, you'd want to set up a firewall, p
 
 if you want your web server (and ownCloud) to come up automatically after a reboot, remember to issue:
 ```
-[root@archb3 ~] systemctl enable httpd
+[root@archb3 ~]# systemctl enable httpd
 ```
 
 Also, if you get the system working as you like it on the live-USB, and want to install it to your hard drive, you can do so easily (simply follow [these instructions](https://github.com/sakaki-/archlinux-on-b3#hdd_install) on the GitHub page). All the configuration work you have done will be copied over to the HDD.
