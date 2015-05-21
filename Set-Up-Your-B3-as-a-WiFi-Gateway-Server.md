@@ -261,7 +261,7 @@ and add, or uncomment, any services you want available. For example, we need to 
 #
 DNS(ACCEPT)     loc             $FW
 ```
-You may also want to allow `ssh` in on the wan port (`eth0`) (it is up to you); to do so (assuming connection on the default port 22), add the following lines to the end of the file:
+You may also want to allow `ssh` in on the wan port (`eth0`) (it is up to you - by default, `ssh` will only be allowed from hosts in the `loc` zone (lan port and WiFi)); to do so (assuming connection on the default port 22), add the following lines to the end of the file:
 ```
 #	Accept SSH connections from the net for administration
 #
@@ -269,14 +269,7 @@ SSH(ACCEPT)     net             $FW
 ```
 > You can also change the port if you need to, although it is probably easiest the leave it as the default (port 22) on your B3, and use port-mapping / forwarding on your external router.
 
-To allow `ssh` into the B3 from the `loc` side (lan port and WiFi), add the following lines to the end of the file (optional):
-```
-#   Accept SSH connections from the local zone
-#   (loc covers br0, which is wlp1s0 (wifi) + eth1 (LAN port))
-#
-SSH(ACCEPT)     loc             $FW
-```
-Remember, you'll need to use the `br0` interface's IP address when `ssh`-ing in to the B3 from the `loc` zone (so e.g., `ssh root@192.168.50.1`, for the interface parameters assumed in this tutorial).
+> Please also remember, that you'll need to use the `br0` interface's IP address when `ssh`-ing in to the B3 from the `loc` zone (so e.g., `ssh root@192.168.50.1`, for the interface parameters assumed in this tutorial).
 
 Add any additional services you need to expose (such as HTTP, HTTPS, etc.)
 > If you are running e.g. a web server, on your B3, remember that you need to add rules for _both_ the external zone (`net`) _and_ the lan zone (`loc`), as appropriate. There is no default access to all services for hosts in `loc`. Remember also to add port forwarding rules for these services on your external router (if they are to be visible on the external internet).
