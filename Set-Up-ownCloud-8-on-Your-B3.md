@@ -98,7 +98,7 @@ Here, you will be prompted to enter various fields. For a test system, it really
 
 With that done, continue as follows:
 ```
-[root@archb3 conf]# openssl x509 -req -days 365 -in server.csr -signkey server.key -out server.crt
+[root@archb3 conf]# openssl x509 -req -days 3650 -in server.csr -signkey server.key -out server.crt
 [root@archb3 conf]# popd
 ```
 
