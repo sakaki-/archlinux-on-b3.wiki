@@ -286,7 +286,11 @@ and edit the below option so it reads:
 ```
 STARTUP_ENABLED=Yes
 ```
-Save, and exit `nano`.
+If you are not intending to set up any _external_ IPv6 services on your B3, it is also safest to edit the following option in the same file, viz.:
+```
+DISABLE_IPV6=Yes
+```
+(This will still allow local IPv6 traffic.) Save, and exit `nano`.
 
 However, **do not** `systemctl enable` (or start) the firewall yet. We'll do that next, during testing. If the firewall is wrong, you could end up locked out of your B3, so we need to proceed with caution.
 
