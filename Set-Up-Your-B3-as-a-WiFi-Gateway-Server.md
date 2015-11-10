@@ -244,6 +244,17 @@ Save and exit `nano`.
 
 Do not `systemctl enable` the service yet, we will do that later.
 
+Finally, place your local hostname into the `/etc/hosts` file, so that `dnsmasq` can serve it (this allows users to e.g. `ssh` to `root@archb3`, rather than `root@192.168.50.1`). Issue:
+```
+[root@archb3 ~]# nano -w /etc/hosts
+```
+and add the following lines (modify to reflect your machine's hostname):
+```
+# our local machine's br0 address (will be picked up by dnsmasq)
+192.168.50.1    archb3
+```
+Save, and exit `nano`.
+
 ## Setting up the Firewall and Network Address Translation (NAT)
 
 Next, we will set up the `shorewall` firewall (a convenient interface to iptables / netfilter). Amongst other things, this will allow hosts on the lan side of the B3 to access the external internet.
