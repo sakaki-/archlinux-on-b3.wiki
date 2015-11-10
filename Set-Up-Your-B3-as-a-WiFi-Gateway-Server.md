@@ -1,17 +1,17 @@
 Set up your Arch Linux B3 as a WiFi Gateway Server!
 
+> **Important** - this is now the 'shipped' configuration, as of version 1.2.0 of the Arch Linux live-USB. However, it is retained here for reference.
+
 ## Introduction
 
 In the original Excito B3, probably the most widely used setup is 'Router + Firewall + Server' (see the manual, [here](http://download.excito.net/web/B3/B3-UM-eng.pdf), page 7 ff.). In this tutorial, we'll replicate a similar networking configuration under Arch Linux.
 
 We're going to be aiming for the following (which you can easily adapt to meet your own requirements):
 
-![B3 as WiFi Gateway Server](https://raw.githubusercontent.com/sakaki-/resources/master/excito/b3/b3_gateway_server.png)
+![B3 as WiFi Gateway Server](https://raw.githubusercontent.com/sakaki-/resources/master/excito/b3/arch_b3_gateway_server.png)
 
 Specifically:
-* Your B3 will be connected on a fixed address (we'll assume 192.168.1.129) via its **wan** interface (`eth0`) to your external router (ADSL, cable or whatever).
- * Instructions for connecting via DHCP will also be given.
- * The external router's gateway address will be assumed to be 192.168.1.254.
+* Your B3 will be connected via DHCP to your external router (ADSL, cable or whatever).
 * The B3 will then provide a (firewall secured) internal network, via its WiFi adaptor and the **lan** (`eth1`) interface.
  * The B3 will provide DHCP addresses to clients that connect (whether by WiFi or ethernet) in the range 192.168.50.151-192.168.50.200. Connected clients will be able to browse the web etc.
  * The B3 will use Google's public DNS on 8.8.8.8, but clients will see 192.168.50.1 as the DNS address.
@@ -24,8 +24,7 @@ You can, obviously, adapt any of the above specifics to suit your own requiremen
 This guide has been largely based on [this very helpful article](http://wiki.mybubba.org/wiki/index.php?title=Running_Arch_Linux#I_have_Arch.2C_now_what.3F) from the [mybubba.org](http://wiki.mybubba.org) wiki.
 
 > **Important** - it is **not** recommended to rename your B3's `eth0` or `eth1` interfaces via udev rules. That's because we `kexec` the archlinuxarm kernel, so the ethernet adaptor MACs, which are normally set up by U-Boot, are set by the `setethermac@.service` instead. This service expects to find the original names, and, if it fails to run, the MACs will not be properly initialized, and `netctl` will fail.
-> You _can_ safely rename the WiFi adaptor (initially, `wlp1s0`) via a udev rule, if you like.
-> The guide below assumes that you have **not** renamed any of the interfaces.
+> You _can_ safely rename the WiFi adaptor (initially, `wlp1s0`) via a udev rule, if you like (and indeed we will do so below).
 
 ## Prerequisites
 
@@ -61,62 +60,80 @@ Let's install those now. Issue:
 ```
 > If your B3 has no WiFi adaptor, you can omit `hostapd` here.
 
-### Set up `netctl` Profiles
+### Set up Network Interfaces
 
-With the packages installed, we can begin to configure them. First, we'll specify a [netctl](https://wiki.archlinux.org/index.php/Netctl) bridge between the lan ethernet port (`eth1`) and the WiFi adaptor (`wlp1s0`). The bridge's interface name will be `br0`. Issue:
+If you have any `netctl` profiles enabled, disable them now, for example:
 
 ```
-[root@archb3 ~]# nano -w /etc/netctl/bridge
+[root@archb3 ~]# netctl disable wan
+[root@archb3 ~]# netctl disable lan
+[root@archb3 ~]# systemctl disable netctl-auto
+[root@archb3 ~]# systemctl disable netctl
 ```
-and place the following text in that file (adapt if required):
+Also, ensure that the `copynetsetup` service is disabled:
 ```
-Description="LAN/Wifi Bridge connection"
-Interface=br0
-Connection=bridge
-BindsToInterfaces=(eth1) # hostapd will add wifi automatically
-IP=static
-Address=('192.168.50.1/24')
+[root@archb3 ~]# systemctl disable copynetsetup
 ```
-Save, and exit `nano`.
 
-Next, if necessary, edit the (existing) `wan` profile. Issue:
-```
-[root@archb3 ~]# nano -w /etc/netctl/wan
-```
-For our target setup, place the following text in this file (in this case, it may very well be what is already in there); obviously, adapt as necessary:
-```
-Description='WAN Port on B3'
-Interface=eth0
-Connection=ethernet
-IP=static
-Address=('192.168.1.129/24')
-Gateway='192.168.1.254'
-DNS=('8.8.8.8')
-SkipNoCarrier=yes
-```
-If you'd rather use DHCP to receive an IP address, DNS details and gateway from your external router, then put the following text in the file instead:
-```
-Description='WAN Port on B3'
-Interface=eth0
-Connection=ethernet
-IP=dhcp
-SkipNoCarrier=yes
-```
-In either case, save, then exit `nano`.
+Next, create a `systemd` network file for `eth0` (the B3's wan port). Issue:
 
-> Note that the use of DHCP can make port forwarding less reliable (even if your external router claims to be able to support both together!) so it is recommended to use a fixed address for your B3's wan port if possible. Most routers will have part of their address space that is not managed by DHCP and can be used for fixed address hosts. In our example, we're assuming that the router leases IP addresses in the 192.168.1.151-200 range, and that (otherwise unallocated) addresses outside that range, such as 192.168.1.129, are safe to use. Obviously, you'll need to check your router's setup to find an appropriate address.
+```
+[root@archb3 ~]# nano -w /etc/systemd/network/eth0.network
+```
+and place the following text in that file, to specify that we want to use IPv4 DHCP (you can also specify a fixed IP address and routing details here if you wish, see [here](https://wiki.archlinux.org/index.php/systemd-networkd#network_files) for details):
+```
+[Match]
+Name=eth0
 
-Next, we must ensure that the `bridge` netctl profile will only start once the B3's ethernet MACs have been defined. Issue:
+[Network]
+DHCP=ipv4
+```
+Save and exit `nano`. Now specify our bridge interface, `br0`:
+
+```
+[root@archb3 ~]# nano -w /etc/systemd/network/br0.netdev
+```
+and place the following text in that file:
+```
+[NetDev]
+Name=br0
+Kind=bridge
+```
+Save and exit `nano`. Next create the interface file for this, specifying a static IP address. Issue:
+```
+[root@archb3 ~]# nano -w /etc/systemd/network/br0.network
+```
+and place the following text in that file:
+```
+[Match]
+Name=br0
+ 
+[Network]
+Address=192.168.50.1/24
+```
+Save and exit `nano`. Finally in this section, specify that the `eth1` interface (the B3's lan port) should belong to the `br0` bridge. Issue:
+```
+[root@archb3 ~]# nano -w /etc/systemd/network/eth1.network
+```
+and place the following text in that file:
+```
+[Match]
+Name=eth1
+
+[Network]
+Bridge=br0
+```
+Save and exit `nano`.
+
+Next, we must ensure that the B3's ethernet MACs have been defined before networking starts. Issue:
 ```
 [root@archb3 ~]# nano -w /etc/systemd/system/setethermac\@.service
 ```
 and edit the `Before=` line, so it reads:
 ```
-Before=network-pre.target netctl@wan.service netctl@lan.service netctl@bridge.service
+Before=network-pre.target
 ```
 Save, and exit `nano`.
-
-Do not `netctl enable` the `bridge` profile yet, we will do that later.
 
 ## Setting up the WiFi Adaptor as an Access Point
 
@@ -124,7 +141,7 @@ Next, we'll need to configure the B3's wifi adaptor as a [software access point]
 
 > Users with no WiFi adaptor in their B3 should skip this step.
 
-I'm going to assume you want an SSID (WiFi network name) of "b3" and a passphrase of "my passphrase 123" (obviously, **please don't** use these verbatim!).
+I'm going to assume you want an SSID (WiFi network name) of "b3" and a passphrase of "changeme" (obviously, **please don't** use these verbatim!).
 
 Issue:
 ```
@@ -134,9 +151,9 @@ and place the following text (adapted appropriately for your situation) in that 
 ```
 ssid=b3
 # Use one of the following two lines; note, DO NOT quote wpa_passphrase
-wpa_passphrase=my passphrase 123
+wpa_passphrase=changeme
 #wpa_psk=<generated by "wpa_passphrase <SSID> <password>">
-interface=wlp1s0
+interface=wan
 bridge=br0
 auth_algs=1
 country_code=GB # Unlock channels for your country, here UK
@@ -157,6 +174,33 @@ rsn_pairwise=CCMP
 (You can find more details about the settings [here](https://wireless.wiki.kernel.org/en/users/documentation/hostapd) and [here](http://w1.fi/cgit/hostap/plain/hostapd/hostapd.conf)). Save, and exit `nano`.
 
 Do not `systemctl enable` the service yet, we will do that later.
+
+Note that by default the name of the B3's WiFi adaptor will *not* be `wlan0`, but `wlp1s0`. To fix this, we need a `udev` rule. Issue:
+```
+[root@archb3 ~]# nano -w /etc/udev/rules.d/70-net-name-use-custom.rules
+```
+and place the following text in that file:
+```
+# rename wifi interface (if adaptor present) to wlan0
+SUBSYSTEM=="net", ACTION=="add", DRIVERS=="ath9k", NAME="wlan0"
+```
+Save and exit `nano`.
+
+## Rebooting
+
+You should need to restart your B3, to test (if you have a WiFi-enabled box) that the `udev` rule worked correctly, and that the wired interfaces have been correctly configured (note that WiFi etc will not be working yet).
+
+**Before** restarting, ensure that the necessary `systemd` networking services will come up on boot:
+```
+[root@archb3 ~]# systemctl enable systemd-networkd
+[root@archb3 ~]# systemctl enable systemd-resolved
+```
+
+With that done, power off your B3, then ensure that the wan port is connected to your local network, and the lan port is connected to your PC from which you wish to log in. Restart your B3, and then log in as root from this PC:
+```
+$ ssh root@192.168.50.1
+```
+(You will probably need to temporarily configure your PC's Ethernet interface to a fixed IP address, for example, 192.168.50.2, netmask 255.255.255.255, to be able to connect. Once everything is up and running, DHCP will be running on this port. Note that your PC will _not_ have Internet connectivity (via this Ethernet connection at any rate) until the configuration is finished, but you _should_ be able to log in via `ssh`.)
 
 ## Providing DHCP and DNS Services on the lan
 
@@ -185,6 +229,18 @@ interface=br0
 dhcp-range=192.168.50.151,192.168.50.200,12h
 ```
 Again, adapt as required (see comments in the file itself for explanations of the various options available). Save, and exit `nano`.
+
+We won't want this service to start until the bridge interface is up, so we need to modify the service's unit file. Issue:
+```
+[root@archb3 ~]# cp /usr/lib/systemd/system/dnsmasq.service /etc/systemd/system/
+[root@archb3 ~]# nano -w /etc/systemd/system/dnsmasq.service
+```
+and then edit this version of the file, so that it now has two `ExecStartPre` lines, as follows:
+```
+ExecStartPre=/usr/bin/dnsmasq --test
+ExecStartPre=/usr/lib/systemd/systemd-networkd-wait-online --interface=br0 --timeout=30
+```
+Save and exit `nano`.
 
 Do not `systemctl enable` the service yet, we will do that later.
 
@@ -300,7 +356,6 @@ Assuming you are running a live-USB system with the default network configuratio
 
 ```
 [root@archb3 ~]# systemctl start hostapd
-[root@archb3 ~]# netctl start bridge
 ```
 If that works ok, you should be able to see the `b3` WiFi network is available now. However, it will have no DHCP, so let's start that next:
 ```
@@ -316,18 +371,12 @@ Now check that your connected device (e.g. an iPad, or whatever) can browse the 
 When you are happy that all is working correctly, set the services up to start on boot:
 ```
 [root@archb3 ~]# systemctl enable hostapd
-[root@archb3 ~]# netctl enable bridge
 [root@archb3 ~]# systemctl enable dnsmasq
 [root@archb3 ~]# systemctl enable shorewall
 ```
-If you have not already done so, issue:
-```
-[root@archb3 ~]# systemctl disable copynetsetup
-```
-to ensure your `wan` profile is not overwritten on next boot.
 
 OK, time to commit. Reboot your B3 (if running from the live-USB (rather than an internal HDD install), it's easiest to power the machine off, then reboot, remembering to press the rear button during initial power-on). Log back in via `ssh`, and check the system logs to ensure everything went smoothly. If so, congratulations, your networking setup is complete!
 
-If you are currently booting off the USB, all of this network setup will be copied across to the internal HDD, should you later choose to install (as detailed [here](https://github.com/sakaki-/archlinux-on-b3#hdd_install)).
+If you are currently booting off the USB, all of this network setup will be copied across to the internal HDD, should you later choose to install (as detailed [here](https://github.com/sakaki-/archlinux-on-b3#hdd_install)). 
 
 > If you end up locked out of your B3 (due to firewall issues, for example), remember that it is reasonably easy to disable a `systemd` service from the 'outside' - you just need to remove the appropriate symbolic link (most commonly, in the directory `/etc/systemd/system/multi-user.target.wants/`, or, for `shorewall`, in the directory `/etc/systemd/system/basic.target.wants/`). You can either mount your disk (USB or internal HDD, as appropriate) on a separate linux box and make the change there, or, boot your B3 from a fresh copy of the live-USB, then mount the disk and make the change. Use the `unlink` command for safety when deleting links in this manner. Then unmount, and reboot your B3 as normal (from the just-modified USB or HDD). You should find that the `systemd` service in question is disabled now.
