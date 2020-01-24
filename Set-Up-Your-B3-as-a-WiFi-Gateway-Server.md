@@ -21,7 +21,7 @@ Specifically:
 You can, obviously, adapt any of the above specifics to suit your own requirements.
 
 ###Acknowledgement
-This guide has been largely based on [this very helpful article](http://wiki.mybubba.org/wiki/index.php?title=Running_Arch_Linux#I_have_Arch.2C_now_what.3F) from the [mybubba.org](http://wiki.mybubba.org) wiki.
+This guide has been largely based on [this very helpful article](http://wiki.excito.com/w/index.php?title=Running_Arch_Linux#I_have_Arch.2C_now_what.3F) from the [excito.com](http://wiki.excito.com/w/index.php?title=Main_Page) wiki.
 
 > **Important** - it is **not** recommended to rename your B3's `eth0` or `eth1` interfaces via udev rules. That's because we `kexec` the archlinuxarm kernel, so the ethernet adaptor MACs, which are normally set up by U-Boot, are set by the `setethermac@.service` instead. This service expects to find the original names, and, if it fails to run, the MACs will not be properly initialized, and `netctl` will fail.
 > You _can_ safely rename the WiFi adaptor (initially, `wlp1s0`) via a udev rule, if you like (and indeed we will do so below).
